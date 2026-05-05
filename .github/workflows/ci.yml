@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Check version command
+        run: pipreview --version
+
+      - name: Test help output
+        run: pipreview --help
+
+      - name: Test check command
+        run: pipreview check requests
+
+      - name: Test versions command
+        run: pipreview versions requests
+
+      - name: Test compare command
+        run: pipreview compare requests httpx
+
+      - name: Test deps command
+        run: pipreview deps requests
+
+      - name: Test health command
+        run: pipreview health requests
+
+      - name: Lint with flake8
+        run: |
+          pip install flake8
+          flake8 pipreview/ --max-line-length=120 --count
+        continue-on-error: true
